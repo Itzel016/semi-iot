@@ -568,7 +568,7 @@ routePath.setLatLngs(gpsPath);
 }
 
 // =====================================================
-// CSV
+// DOWNLOAD CSV
 // =====================================================
 
 function downloadCSV(){
@@ -615,7 +615,7 @@ link.click();
 }
 
 // =====================================================
-// PDF
+// DOWNLOAD PDF
 // =====================================================
 
 function downloadPDF(){
@@ -632,7 +632,7 @@ const { jsPDF } =
 window.jspdf;
 
 const doc =
-new jsPDF();
+new jsPDF("landscape");
 
 doc.setFontSize(18);
 
@@ -642,22 +642,39 @@ doc.text(
 20
 );
 
-doc.setFontSize(10);
+doc.setFontSize(9);
 
 let y = 40;
 
+// =====================================================
 // ENCABEZADOS
+// =====================================================
 
 doc.text("Fecha",10,y);
+
 doc.text("Hora",35,y);
+
 doc.text("Temp",60,y);
-doc.text("Hum",85,y);
-doc.text("Gas",110,y);
-doc.text("Rad",135,y);
+
+doc.text("Hum",80,y);
+
+doc.text("Gas",100,y);
+
+doc.text("Rad",120,y);
+
+doc.text("Latitud",145,y);
+
+doc.text("Longitud",175,y);
+
+doc.text("Altitud",210,y);
+
+doc.text("Sat",240,y);
 
 y += 10;
 
+// =====================================================
 // DATOS
+// =====================================================
 
 records.forEach((r)=>{
 
@@ -681,25 +698,51 @@ y
 
 doc.text(
 String(r.humedad),
-85,
+80,
 y
 );
 
 doc.text(
 String(r.gases),
-110,
+100,
 y
 );
 
 doc.text(
 String(r.radiacion),
-135,
+120,
+y
+);
+
+doc.text(
+String(r.latitud),
+145,
+y
+);
+
+doc.text(
+String(r.longitud),
+175,
+y
+);
+
+doc.text(
+String(r.altitud),
+210,
+y
+);
+
+doc.text(
+String(r.satelites),
+240,
 y
 );
 
 y += 10;
 
-if(y > 270){
+// NUEVA PAGINA
+
+if(y > 180){
 
 doc.addPage();
 
