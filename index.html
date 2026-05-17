@@ -1,0 +1,393 @@
+<!-- ===================================================== -->
+<!-- index.html -->
+<!-- ===================================================== -->
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>S.E.M.I Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+<!-- MQTT -->
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<!-- CHART -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- LEAFLET -->
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script
+src="https://unpkg.com/leaflet/dist/leaflet.js">
+</script>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- ================================================= -->
+<!-- SIDEBAR -->
+<!-- ================================================= -->
+
+<aside class="sidebar">
+
+<h1>S.E.M.I</h1>
+
+<p>
+Sistema Embebido de Monitoreo Inteligente
+</p>
+
+<div class="sidebarStatus">
+
+<div id="connectionDot"></div>
+
+<span id="connectionStatus">
+Conectando...
+</span>
+
+</div>
+
+<div class="lastUpdate">
+
+Última actualización:
+
+<p id="lastUpdate">
+--
+</p>
+
+</div>
+
+</aside>
+
+<!-- ================================================= -->
+<!-- MAIN -->
+<!-- ================================================= -->
+
+<main class="mainContent">
+
+<!-- ================================================= -->
+<!-- TOPBAR -->
+<!-- ================================================= -->
+
+<header class="topbar">
+
+<img
+src="logo.png"
+class="logoMain">
+
+</header>
+
+<!-- ================================================= -->
+<!-- DASHBOARD -->
+<!-- ================================================= -->
+
+<div class="dashboardGrid">
+
+<div class="sensorCard">
+
+<h2>Temperatura</h2>
+
+<h1 id="temperatura">--</h1>
+
+<p>°C</p>
+
+</div>
+
+<div class="sensorCard">
+
+<h2>Humedad</h2>
+
+<h1 id="humedad">--</h1>
+
+<p>%</p>
+
+</div>
+
+<div class="sensorCard">
+
+<h2>Gases</h2>
+
+<h1 id="gases">--</h1>
+
+<p>KΩ</p>
+
+</div>
+
+<div class="sensorCard">
+
+<h2>Radiación Solar</h2>
+
+<h1 id="radiacion_solar">--</h1>
+
+<p>W/m²</p>
+
+</div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- CONFIG -->
+<!-- ================================================= -->
+
+<div class="configCard">
+
+<h2>Configuración del Cultivo</h2>
+
+<div class="configGrid">
+
+<div>
+
+<label>Temperatura Máxima</label>
+
+<input
+type="number"
+id="tempMax"
+value="35">
+
+</div>
+
+<div>
+
+<label>Humedad Mínima</label>
+
+<input
+type="number"
+id="humMin"
+value="30">
+
+</div>
+
+<div>
+
+<label>Gases Máximos</label>
+
+<input
+type="number"
+id="gasMax"
+value="80">
+
+</div>
+
+<div>
+
+<label>Radiación Máxima</label>
+
+<input
+type="number"
+id="radMax"
+value="90">
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- ALERTAS -->
+<!-- ================================================= -->
+
+<div class="alertCard">
+
+<h2>Estado del Cultivo</h2>
+
+<div id="alertsContainer">
+
+<p class="okAlert">
+
+Sistema estable
+
+</p>
+
+</div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- GRAFICAS -->
+<!-- ================================================= -->
+
+<div class="chartsGrid">
+
+<div class="chartCard">
+
+<h2>Temperatura</h2>
+
+<canvas id="tempChart"></canvas>
+
+</div>
+
+<div class="chartCard">
+
+<h2>Humedad</h2>
+
+<canvas id="humChart"></canvas>
+
+</div>
+
+<div class="chartCard">
+
+<h2>Gases</h2>
+
+<canvas id="gasChart"></canvas>
+
+</div>
+
+<div class="chartCard">
+
+<h2>Radiación Solar</h2>
+
+<canvas id="radChart"></canvas>
+
+</div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- EXPORT -->
+<!-- ================================================= -->
+
+<div class="exportButtons">
+
+<button onclick="downloadCSV()">
+
+Descargar CSV
+
+</button>
+
+<button onclick="downloadPDF()">
+
+Descargar PDF
+
+</button>
+
+</div>
+
+<!-- ================================================= -->
+<!-- GPS -->
+<!-- ================================================= -->
+
+<div class="gpsContainer">
+
+<div class="gpsInfo">
+
+<h2>GPS</h2>
+
+<p>
+Latitud:
+<span id="latitud">--</span>
+</p>
+
+<p>
+Longitud:
+<span id="longitud">--</span>
+</p>
+
+<p>
+Altitud:
+<span id="altitud">--</span>
+</p>
+
+<p>
+Satélites:
+<span id="satelites">--</span>
+</p>
+
+<p>
+Fecha:
+<span id="fecha">--</span>
+</p>
+
+<p>
+Hora:
+<span id="hora">--</span>
+</p>
+
+</div>
+
+<div id="map"></div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- FOOTER -->
+<!-- ================================================= -->
+
+<footer>
+
+<div>
+
+<h3>Integrantes</h3>
+
+<p>Carmen Itzel López Alberto</p>
+
+<p>Francisco Daniel Navarrete Castro</p>
+
+<p>Omar Noguez Javier</p>
+
+</div>
+
+<div>
+
+<h3>Institución</h3>
+
+<p>
+
+Centro Universitario UAEM Atlacomulco
+
+</p>
+
+<p>
+
+KM. 60 Carretera Toluca-Atlacomulco,
+Atlacomulco, Estado de México
+
+</p>
+
+</div>
+
+<div>
+
+<h3>Proyecto</h3>
+
+<p>
+
+Sistema Embebido de Monitoreo
+para Invernadero Inteligente
+
+</p>
+
+<p>
+
+IoT + LoRa + MQTT + GPS
+
+</p>
+
+</div>
+
+</footer>
+
+</main>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
